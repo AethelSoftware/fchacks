@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { MotionConfig, useReducedMotion } from "framer-motion";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
 import { ORG_NAME, SCROLL_LERP } from "./lib/config";
 import Hero from "./components/Hero";
@@ -53,8 +53,6 @@ html.lenis, html.lenis body { height: auto; }
   border-color: var(--line);
 }
 .nav-link:hover { color: var(--fg); }
-.btn-solid:hover { background: var(--olive); border-color: var(--olive); }
-.btn-ghost:hover { border-color: var(--olive); color: var(--olive); }
 
 @media (max-width: 600px) { .nav-link { display: none; } }
 `;
@@ -65,13 +63,20 @@ function useLenis(disabled) {
     if (disabled) return;
     const lenis = new Lenis({ lerp: SCROLL_LERP });
     let rafId;
-    const raf = (t) => { lenis.raf(t); rafId = requestAnimationFrame(raf); };
+    const raf = (t) => {
+      lenis.raf(t);
+      rafId = requestAnimationFrame(raf);
+    };
     rafId = requestAnimationFrame(raf);
     const onClick = (e) => {
       const link = e.target.closest?.('a[href^="#"]');
       if (!link) return;
       const hash = link.getAttribute("href");
-      if (hash === "#top" || hash === "#") { e.preventDefault(); lenis.scrollTo(0); return; }
+      if (hash === "#top" || hash === "#") {
+        e.preventDefault();
+        lenis.scrollTo(0);
+        return;
+      }
       const target = document.querySelector(hash);
       if (!target) return;
       e.preventDefault();
@@ -94,7 +99,10 @@ function Nav() {
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => { setScrolled(window.scrollY > 30); ticking = false; });
+      requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 30);
+        ticking = false;
+      });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -105,20 +113,32 @@ function Nav() {
     <header
       className={`nav ${scrolled ? "scrolled" : ""}`}
       style={{
-        position: "fixed", inset: "0 0 auto", zIndex: 50,
+        position: "fixed",
+        inset: "0 0 auto",
+        zIndex: 50,
         borderBottom: "1px solid transparent",
         transition: "background .4s var(--ease), border-color .4s var(--ease)",
       }}
     >
       <div
         style={{
-          maxWidth: 1280, margin: "0 auto", padding: "0 clamp(16px, 4vw, 48px)",
-          display: "flex", alignItems: "center", justifyContent: "space-between", height: 64,
+          maxWidth: 1280,
+          margin: "0 auto",
+          padding: "0 clamp(16px, 4vw, 48px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          height: 64,
         }}
       >
         <a
           href="#top"
-          style={{ fontFamily: "var(--display)", textTransform: "uppercase", fontSize: 18, letterSpacing: "0.01em" }}
+          style={{
+            fontFamily: "var(--display)",
+            textTransform: "uppercase",
+            fontSize: 18,
+            letterSpacing: "0.01em",
+          }}
         >
           {ORG_NAME}
         </a>
@@ -127,25 +147,67 @@ function Nav() {
             href="#about"
             className="nav-link"
             style={{
-              fontFamily: "var(--mono)", fontSize: 11, letterSpacing: "0.14em",
-              textTransform: "uppercase", color: "var(--muted)", transition: "color .25s",
+              fontFamily: "var(--mono)",
+              fontSize: 11,
+              letterSpacing: "0.14em",
+              textTransform: "uppercase",
+              color: "var(--muted)",
+              transition: "color .25s",
             }}
           >
             About
           </a>
-          <a
+
+          {/* Nav button — light pill, olive sweep */}
+          <motion.a
             href="#signup"
-            className="btn-solid"
+            initial="rest"
+            whileHover="hover"
+            animate="rest"
             style={{
-              display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
-              height: 40, padding: "0 18px", borderRadius: 999, cursor: "pointer",
-              fontFamily: "var(--mono)", fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase",
-              border: "1px solid var(--fg)", background: "var(--fg)", color: "#000",
-              transition: "background .3s var(--ease), border-color .3s var(--ease)",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              height: 40,
+              padding: "0 18px",
+              borderRadius: 999,
+              cursor: "pointer",
+              fontFamily: "var(--mono)",
+              fontSize: 11,
+              letterSpacing: "0.14em",
+              textTransform: "uppercase",
+              border: "1px solid var(--fg)",
+              background: "var(--fg)",
+              color: "#000",
+              position: "relative",
+              overflow: "hidden",
+              isolation: "isolate",
             }}
           >
-            Interest form
-          </a>
+            <motion.span
+              aria-hidden="true"
+              variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "var(--olive)",
+                transformOrigin: "left center",
+                zIndex: -1,
+              }}
+            />
+            <span
+              style={{
+                position: "relative",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              Interest form
+            </span>
+          </motion.a>
         </nav>
       </div>
     </header>
