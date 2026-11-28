@@ -1,8 +1,22 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { ABOUT_IMAGE, EASE } from "../lib/config";
+
+/** Tiny media-query hook — returns true when the query matches. */
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener?.("change", onChange);
+    return () => mql.removeEventListener?.("change", onChange);
+  }, [query]);
+  return matches;
+}
 
 function Reveal({ children, delay = 0 }) {
   return (
@@ -20,6 +34,9 @@ function Reveal({ children, delay = 0 }) {
 export default function About() {
   const mediaRef = useRef(null);
   const reduced = useReducedMotion();
+  const isNarrow = useMediaQuery("(max-width: 900px)");
+  const isTiny   = useMediaQuery("(max-width: 480px)");
+
   const { scrollYProgress } = useScroll({ target: mediaRef, offset: ["start end", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], reduced ? ["0%", "0%"] : ["-12%", "12%"]);
 
@@ -37,8 +54,9 @@ export default function About() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1.05fr 1fr",
-            gap: "clamp(40px, 7vw, 112px)",
+            // Collapses to a single column under 900px — photo stacks above copy
+            gridTemplateColumns: isNarrow ? "1fr" : "1.05fr 1fr",
+            gap: isNarrow ? "clamp(40px, 7vw, 64px)" : "clamp(40px, 7vw, 112px)",
             alignItems: "center",
           }}
         >
@@ -65,19 +83,6 @@ export default function About() {
                 y: imgY,
               }}
             />
-            <figcaption
-              style={{
-                position: "absolute", left: 20, right: 20, bottom: 18,
-                zIndex: 1, display: "flex", justifyContent: "space-between",
-              }}
-            >
-              <span style={{ fontFamily: "var(--mono)", fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--faint)" }}>
-                Where it started
-              </span>
-              <span style={{ fontFamily: "var(--mono)", fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--faint)" }}>
-                A classroom, after the bell
-              </span>
-            </figcaption>
           </figure>
 
           {/* Copy */}

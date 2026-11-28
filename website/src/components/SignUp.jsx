@@ -1,7 +1,7 @@
 // components/SignUp.jsx
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import {
@@ -17,10 +17,28 @@ const FACTS = [
   ["Where", "Online · Venue TBA"],
   ["Who", "Pittsburgh Area"],
   ["Theme", EVENT_THEME],
+  ["How", "Vibe Coding ENCOURAGED"],
   ["Participants", "Solo or teams"],
 ];
 
+/** Tiny media-query hook — returns true when the query matches. */
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener?.("change", onChange);
+    return () => mql.removeEventListener?.("change", onChange);
+  }, [query]);
+  return matches;
+}
+
 export default function SignUp() {
+  const isNarrow = useMediaQuery("(max-width: 900px)");
+  const isTiny   = useMediaQuery("(max-width: 480px)");
+
   return (
     <section
       id="signup"
@@ -41,8 +59,9 @@ export default function SignUp() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr 1.1fr",
-            gap: "clamp(40px, 7vw, 112px)",
+            // Collapses to a single column under 900px
+            gridTemplateColumns: isNarrow ? "1fr" : "1fr 1.1fr",
+            gap: isNarrow ? "clamp(40px, 7vw, 64px)" : "clamp(40px, 7vw, 112px)",
             alignItems: "center",
           }}
         >
@@ -98,23 +117,23 @@ export default function SignUp() {
                   justifyContent: "center",
                   gap: 12,
                   height: 68,
-                  padding: "0 44px",
+                  // Shrink horizontal padding on tiny phones so it never overflows
+                  padding: isTiny ? "0 24px" : "0 44px",
                   borderRadius: 999,
                   cursor: "pointer",
                   fontFamily: "var(--mono)",
-                  fontSize: 14,
+                  fontSize: isTiny ? 12 : 14,
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
                   border: "1px solid var(--fg)",
                   background: "var(--fg)",
                   color: "#000",
-                  transition:
-                    "background .3s var(--ease), border-color .3s var(--ease)",
                   boxShadow:
                     "0 0 0 6px rgba(182,188,134,0.12), 0 10px 40px rgba(182,188,134,0.18)",
                   position: "relative",
                   overflow: "hidden",
                   isolation: "isolate",
+                  maxWidth: "100%",
                 }}
               >
                 {/* Hover fill — sweeps in from the left, sits behind the text */}
@@ -137,9 +156,10 @@ export default function SignUp() {
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 12,
+                    textAlign: "center",
                   }}
                 >
-                  Fill out the interest form <ArrowUpRight size={20} />
+                  Fill out the interest form <ArrowUpRight size={isTiny ? 18 : 20} />
                 </span>
               </motion.a>
             </motion.div>
@@ -158,11 +178,13 @@ export default function SignUp() {
                 key={k}
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "96px 1fr",
-                  gap: 16,
-                  padding: "22px 0",
+                  // 96px label column works on desktop; on narrow phones
+                  // we shrink it a bit so long values don't wrap awkwardly
+                  gridTemplateColumns: isTiny ? "72px 1fr" : "96px 1fr",
+                  gap: isTiny ? 12 : 16,
+                  padding: isTiny ? "18px 0" : "22px 0",
                   borderBottom: "1px solid var(--line)",
-                  fontSize: 17,
+                  fontSize: isTiny ? 15 : 17,
                 }}
               >
                 <dt
