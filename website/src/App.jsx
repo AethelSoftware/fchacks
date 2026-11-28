@@ -29,9 +29,10 @@ import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 const ORG_NAME   = "FC Hackathon";
 const EVENT_NAME = "Hackathon";
 const EVENT_YEAR = "2027";
+const EVENT_DATE = "March 13, 2027 (tentative)";
+const EVENT_THEME = "Enjoying Pittsburgh";
 
-const GOOGLE_FORM_URL = "https://forms.gle/your-form-id"; // ← paste your Google Form link
-
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScBD_Hs2ubS_aSUFi9UM7bqr7yPf5shCb7d0hk1PjjmuAsqpQ/viewform?usp=dialog"; // ← paste your Google Form link
 
 // Where sign-ups get POSTed as JSON (e.g. a Formspree / Basin / your own API route).
 // While empty, submissions are only simulated — nothing is saved.
@@ -477,7 +478,7 @@ function Nav() {
         <a href="#top" className="nav-brand">{ORG_NAME}</a>
         <nav className="nav-links">
           <a href="#about" className="nav-link">About</a>
-          <a href="#signup" className="btn btn-solid">Sign up</a>
+          <a href="#signup" className="btn btn-solid">Interest form</a>
         </nav>
       </div>
     </motion.header>
@@ -522,23 +523,41 @@ function Hero({ reduced }) {
             ))}
           </h1>
 
+          {/* More prominent 2027 hosting line */}
           <motion.p
             className="hero-sub"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.6, ease: EASE }}
+            style={{
+              fontSize: "clamp(18px, 2.2vw, 26px)",
+              fontWeight: 500,
+              color: "var(--fg)",
+              marginTop: "clamp(24px, 3.5vw, 44px)",
+            }}
           >
-            Hosting a hackathon for <em>{EVENT_YEAR}</em>.
+            Hosting a hackathon for <em style={{ fontSize: "1.15em" }}>{EVENT_YEAR}</em>
           </motion.p>
 
+          {/* Larger CTA button */}
           <motion.div
             className="hero-cta"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.75, ease: EASE }}
           >
-            <a href="#signup" className="btn btn-ghost">
-              Get on the list <ArrowUpRight size={14} />
+            <a
+              href="#signup"
+              className="btn btn-ghost btn-lg"
+              style={{
+                height: 60,
+                padding: "0 40px",
+                fontSize: 14,
+                letterSpacing: "0.16em",
+                gap: 12,
+              }}
+            >
+              Interest form <ArrowUpRight size={18} />
             </a>
           </motion.div>
         </div>
@@ -549,13 +568,6 @@ function Hero({ reduced }) {
         <Stage active={inView}>
           <HeroScene layer="front" reduced={reduced} />
         </Stage>
-      </motion.div>
-
-      <motion.div className="wrap hero-foot" style={{ opacity: fade }}>
-        <span className="meta">Regional · Open to everyone</span>
-        <a href="#about" className="meta scroll-cue">
-          Scroll <ArrowDown size={12} />
-        </a>
       </motion.div>
     </section>
   );
@@ -591,14 +603,15 @@ function About() {
             </Reveal>
             <Reveal delay={0.1}>
               <p className="body">
-                This hackathon is hosted by {" "}<strong>FC Hacks</strong>, a student-run club at Fox Chapel Area High School.
-                We started 2 years ago as a small group of friends who liked to build things together.
+                This hackathon is hosted by <strong>FC Hacks</strong>, a student-run club at Fox Chapel Area High School.
+                We started two years ago as a small group of friends who liked to build things together.
               </p>
               <p className="body">
                 We spent our free time making websites, apps, and games, and we wanted to share that with our classmates.
               </p>
               <p className="body">
-                This year, we are hosting our 2nd hackahon, and we are excited to welcome anyone who wants to compete. Whether you are a beginner or a seasoned hacker, we hope you will join us for a day of creativity and fun.
+                This year, we are hosting our <strong>second hackathon</strong>, and we are excited to welcome anyone who wants to compete.
+                Whether you are a beginner or a seasoned hacker, join us for a day of creativity and fun.
               </p>
             </Reveal>
           </Parallax>
@@ -608,26 +621,13 @@ function About() {
   );
 }
 
-function Field({ id, label, optional, children }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label}
-        {optional && <span className="opt"> — optional</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-
-
 function SignUp() {
   const facts = [
-    ["When", `${EVENT_YEAR} · Date TBA`],
-    ["Where", "Regional · Venue TBA"],
-    ["Who", "Anyone who builds. Vibe coders welcome."],
-    ["Format", "Solo or teams"],
+    ["When", `${EVENT_DATE} · 9AM – 6PM`],
+    ["Where", "Online · Venue TBA"],
+    ["Who", "Pittsburgh Area"],
+    ["Theme", EVENT_THEME],
+    ["Participants", "Solo or teams"],
   ];
 
   return (
@@ -641,8 +641,8 @@ function SignUp() {
                 Save<br />your <span className="olive">spot.</span>
               </h2>
               <p className="body" style={{ marginTop: 28 }}>
-                Date and venue drop soon. Get on the list and you&apos;ll hear about everything first:
-                schedule, location, themes, and prizes.
+                We&apos;re collecting interest for our {EVENT_YEAR} hackathon. Fill out the interest form
+                and you&apos;ll be first to hear about the schedule, venue, theme, and prizes.
               </p>
 
               <a
@@ -660,7 +660,7 @@ function SignUp() {
                   boxShadow: "0 0 0 6px rgba(182,188,134,0.12), 0 10px 40px rgba(182,188,134,0.18)",
                 }}
               >
-                Sign up now <ArrowUpRight size={20} />
+                Fill out the interest form <ArrowUpRight size={20} />
               </a>
             </Reveal>
           </Parallax>
