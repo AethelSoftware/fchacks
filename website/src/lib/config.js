@@ -1,4 +1,3 @@
-// lib/config.js
 export const ORG_NAME    = "FC Hackathon";
 export const EVENT_YEAR  = "2027";
 export const EVENT_DATE  = "March 13, 2027 (tentative)";
